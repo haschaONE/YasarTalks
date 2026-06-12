@@ -14,7 +14,7 @@ build/
 .DS_Store
 
 # Local app artifacts
-Blitztext.app
+YasarTalks.app
 dist/
 models/
 *.mlmodel
