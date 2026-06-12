@@ -93,7 +93,7 @@ struct AccessSettingsView: View {
                             .font(.system(size: 11.5, weight: .semibold))
                             .foregroundStyle(.primary)
 
-                        Text("Öffne Bedienungshilfen und aktiviere Blitztext. Falls Blitztext schon aktiv ist, einmal aus- und wieder einschalten.")
+                        Text("Öffne Bedienungshilfen und aktiviere YasarTalks. Falls YasarTalks schon aktiv ist, einmal aus- und wieder einschalten.")
                             .font(.system(size: 10.5))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -178,7 +178,7 @@ struct AccessSettingsView: View {
                     .textSelection(.enabled)
 
                 if !BlitztextInstallLocationService.otherInstalledBundleURLs.isEmpty {
-                    Text("Weitere Blitztext-Kopien auf diesem Mac können doppelte Login-Items auslösen.")
+                    Text("Weitere YasarTalks-Kopien auf diesem Mac können doppelte Login-Items auslösen.")
                         .font(.system(size: 10.5))
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
@@ -222,7 +222,7 @@ struct AccessSettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if !currentInstallLocation.isCanonicalInstall {
-                    Text("Hotkeys und Login-Start laufen am stabilsten, wenn Blitztext aus /Applications gestartet wird.")
+                    Text("Hotkeys und Login-Start laufen am stabilsten, wenn YasarTalks aus /Applications gestartet wird.")
                         .font(.system(size: 10.5))
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
@@ -237,7 +237,7 @@ struct AccessSettingsView: View {
             VStack(alignment: .leading, spacing: 8) {
                 SectionLabel(text: "Beim Anmelden")
 
-                Toggle("Blitztext automatisch starten", isOn: Binding(
+                Toggle("YasarTalks automatisch starten", isOn: Binding(
                     get: { launchAtLoginService.isEnabled },
                     set: { launchAtLoginService.setEnabled($0) }
                 ))
@@ -263,7 +263,7 @@ struct AccessSettingsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 SectionLabel(text: "Hinweis")
 
-                Text("Fuer direktes Einfuegen: Blitztext einmal nach /Applications legen und danach Mikrofon sowie Bedienungshilfen erlauben.")
+                Text("Fuer direktes Einfuegen: YasarTalks einmal nach /Applications legen und danach Mikrofon sowie Bedienungshilfen erlauben.")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -282,7 +282,7 @@ struct AccessSettingsView: View {
             VStack(alignment: .leading, spacing: 8) {
                 SectionLabel(text: "Sauber Entfernen")
 
-                Text("Vor dem Löschen Blitztext erst auf diesem Mac bereinigen. So verschwinden Anmeldestart und lokale Daten sauber aus dem Weg.")
+                Text("Vor dem Löschen YasarTalks erst auf diesem Mac bereinigen. So verschwinden Anmeldestart und lokale Daten sauber aus dem Weg.")
                     .font(.system(size: 10.5))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -291,7 +291,7 @@ struct AccessSettingsView: View {
                     Toggle("Zugangsdaten und Einstellungen dieses Macs löschen", isOn: $deleteLocalDataOnCleanup)
                         .toggleStyle(.switch)
 
-                    Text("Danach Blitztext beenden und die App aus /Applications löschen. Bereits verwaiste alte Login-Items können in den Systemeinstellungen einmalig manuell entfernt werden.")
+                    Text("Danach YasarTalks beenden und die App aus /Applications löschen. Bereits verwaiste alte Login-Items können in den Systemeinstellungen einmalig manuell entfernt werden.")
                         .font(.system(size: 10.5))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -425,11 +425,11 @@ struct AccessSettingsView: View {
     private var installationHeadline: String {
         switch currentInstallLocation {
         case .applications:
-            return "Blitztext liegt am richtigen Ort."
+            return "YasarTalks liegt am richtigen Ort."
         case .userApplications:
-            return "Blitztext liegt noch in ~/Applications."
+            return "YasarTalks liegt noch in ~/Applications."
         case .outsideApplications:
-            return "Blitztext liegt noch nicht in /Applications."
+            return "YasarTalks liegt noch nicht in /Applications."
         case .unknown:
             return "Der Installationsort konnte nicht sicher erkannt werden."
         }
@@ -443,11 +443,11 @@ struct AccessSettingsView: View {
             }
             return "Diese Kopie ist korrekt. Zusätzliche Kopien solltest du später entfernen."
         case .userApplications:
-            return "Fuer stabile Hotkeys und Login-Items sollte Blitztext nur aus /Applications laufen."
+            return "Fuer stabile Hotkeys und Login-Items sollte YasarTalks nur aus /Applications laufen."
         case .outsideApplications:
-            return "Verschiebe Blitztext einmal nach /Applications, damit Anmeldestart und Hotkeys sauber bleiben."
+            return "Verschiebe YasarTalks einmal nach /Applications, damit Anmeldestart und Hotkeys sauber bleiben."
         case .unknown:
-            return "Öffne Blitztext möglichst direkt aus /Applications."
+            return "Öffne YasarTalks möglichst direkt aus /Applications."
         }
     }
 
@@ -485,8 +485,8 @@ struct AccessSettingsView: View {
 
         if report.failedItems.isEmpty {
             cleanupStatusText = deleteLocalDataOnCleanup
-                ? "Anmeldestart und lokale Daten wurden bereinigt. Jetzt Blitztext beenden und aus /Applications löschen."
-                : "Anmeldestart wurde deaktiviert. Jetzt Blitztext beenden und aus /Applications löschen."
+                ? "Anmeldestart und lokale Daten wurden bereinigt. Jetzt YasarTalks beenden und aus /Applications löschen."
+                : "Anmeldestart wurde deaktiviert. Jetzt YasarTalks beenden und aus /Applications löschen."
             showCleanupOptions = false
 
             let urlsToReveal = report.knownInstallBundleURLs.isEmpty
@@ -626,9 +626,9 @@ struct CustomizeSettingsView: View {
                 }
             }
 
-            // MARK: Blitztext+
+            // MARK: YasarTalks+
             VStack(alignment: .leading, spacing: 10) {
-                SectionLabel(text: "Blitztext+")
+                SectionLabel(text: "YasarTalks+")
 
                 // Tone
                 VStack(alignment: .leading, spacing: 8) {
@@ -681,9 +681,9 @@ struct CustomizeSettingsView: View {
                 }
             }
 
-            // MARK: Blitztext $%&!
+            // MARK: YasarTalks $%&!
             VStack(alignment: .leading, spacing: 10) {
-                SectionLabel(text: "Blitztext $%&!")
+                SectionLabel(text: "YasarTalks $%&!")
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Eigene Anweisung")
@@ -710,9 +710,9 @@ struct CustomizeSettingsView: View {
                 }
             }
 
-            // MARK: Blitztext :)
+            // MARK: YasarTalks :)
             VStack(alignment: .leading, spacing: 10) {
-                SectionLabel(text: "Blitztext :)")
+                SectionLabel(text: "YasarTalks :)")
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Emoji-Dichte")

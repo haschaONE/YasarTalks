@@ -17,11 +17,11 @@ enum WorkflowType: String, CaseIterable, Identifiable, Codable {
 
     var displayName: String {
         switch self {
-        case .transcription: return "Blitztext"
-        case .localTranscription: return "Blitztext Lokal"
-        case .textImprover: return "Blitztext+"
-        case .dampfAblassen: return "Blitztext $%&!"
-        case .emojiText: return "Blitztext :)"
+        case .transcription: return "YasarTalks"
+        case .localTranscription: return "YasarTalks Lokal"
+        case .textImprover: return "YasarTalks+"
+        case .dampfAblassen: return "YasarTalks $%&!"
+        case .emojiText: return "YasarTalks :)"
         }
     }
 
