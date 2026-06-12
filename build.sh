@@ -134,12 +134,25 @@ cp -f "$PROJECT_DIR/Resources/AppIcon.icns" "$RESOURCES_DIR/" 2>/dev/null || tru
 cp -f "$PROJECT_DIR/Resources/menubar_icon.png" "$RESOURCES_DIR/" 2>/dev/null || true
 cp -f "$PROJECT_DIR/Resources/menubar_icon@2x.png" "$RESOURCES_DIR/" 2>/dev/null || true
 
+# Signatur-Identität: festes Dev-Zertifikat falls vorhanden, sonst ad-hoc.
+# Ad-hoc wechselt bei jedem Build die Identität, dadurch verliert die App
+# TCC-Berechtigungen (Bedienungshilfen). Festes Zertifikat haelt sie stabil.
+SIGN_IDENTITY="${YASARTALKS_SIGN_IDENTITY:-}"
+if [ -z "$SIGN_IDENTITY" ] && security find-identity -v -p codesigning 2>/dev/null | grep -q "YasarTalks Dev"; then
+    SIGN_IDENTITY="YasarTalks Dev"
+fi
+SIGN_IDENTITY="${SIGN_IDENTITY:--}"
+
 # In Projektordner kopieren
 DEST="$SCRIPT_DIR/YasarTalks.app"
 rm -rf "$DEST"
 cp -R "$APP_PATH" "$DEST"
-echo "🔏 Signiere lokale Development-App ad-hoc. Dieses Artefakt ist nicht notarisiert."
-codesign --force --sign - "$DEST" 2>&1
+if [ "$SIGN_IDENTITY" = "-" ]; then
+    echo "🔏 Signiere lokale Development-App ad-hoc. Dieses Artefakt ist nicht notarisiert."
+else
+    echo "🔏 Signiere mit Identitaet: $SIGN_IDENTITY"
+fi
+codesign --force --sign "$SIGN_IDENTITY" "$DEST" 2>&1
 verify_universal_app "$DEST"
 
 RUN_TARGET="$DEST"
@@ -154,8 +167,12 @@ if [ "$INSTALL_APP" = true ]; then
     fi
     rm -rf "$INSTALL_DEST"
     cp -R "$DEST" "$INSTALL_DEST"
-    echo "🔏 Signiere lokale Development-App ad-hoc. Dieses Artefakt ist nicht notarisiert."
-    codesign --force --sign - "$INSTALL_DEST" 2>&1
+    if [ "$SIGN_IDENTITY" = "-" ]; then
+        echo "🔏 Signiere lokale Development-App ad-hoc. Dieses Artefakt ist nicht notarisiert."
+    else
+        echo "🔏 Signiere mit Identitaet: $SIGN_IDENTITY"
+    fi
+    codesign --force --sign "$SIGN_IDENTITY" "$INSTALL_DEST" 2>&1
     verify_universal_app "$INSTALL_DEST"
     RUN_TARGET="$INSTALL_DEST"
 fi
