@@ -14,6 +14,9 @@ enum PopoverPage: Equatable {
 final class AppState {
     private static let pasteRetryInitialAttempts = 22
     private static let concealedPasteboardType = NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")
+    /// Wartezeit nach Cmd+V, bevor die alte Zwischenablage zurueckgeschrieben wird.
+    /// Muss lang genug sein, dass die Ziel-App das Paste verarbeitet hat.
+    private static let pasteboardRestoreDelay: TimeInterval = 0.3
 
     var activeWorkflow: (any Workflow)?
     var page: PopoverPage = .main
@@ -32,6 +35,7 @@ final class AppState {
     private var activeLaunchSource: WorkflowLaunchSource = .manual
     private var activePasteTarget: PasteTarget?
     private var lastPopoverPasteTarget: PasteTarget?
+    private var pendingPasteboardRestore: [[NSPasteboard.PasteboardType: Data]]?
     private var menuBarStatusResetTask: Task<Void, Never>?
     private var workflowCleanupTask: Task<Void, Never>?
 
@@ -298,9 +302,12 @@ final class AppState {
 
     // MARK: - Auto-Paste
 
-    /// Copies the text, restores focus when needed, then simulates Cmd+V.
-    /// The text intentionally remains on the clipboard as a fallback if paste is blocked.
+    /// Snapshots the clipboard, restores focus when needed, simulates Cmd+V,
+    /// then restores the original clipboard so the dictation leaves no trace.
+    /// If paste is blocked (no permission), the text stays on the clipboard as
+    /// a manual fallback and the snapshot is discarded.
     private func pasteAtCursor(_ text: String, target: PasteTarget? = nil) {
+        let snapshot = snapshotPasteboard()
         writeSensitiveTextToPasteboard(text)
 
         if isPopoverShown {
@@ -314,10 +321,39 @@ final class AppState {
             return
         }
 
+        pendingPasteboardRestore = snapshot
         attemptPasteTrusted(
             target: target,
             attemptsRemaining: Self.pasteRetryInitialAttempts
         )
+    }
+
+    private func snapshotPasteboard() -> [[NSPasteboard.PasteboardType: Data]] {
+        guard let items = NSPasteboard.general.pasteboardItems else { return [] }
+        return items.map { item in
+            var stored: [NSPasteboard.PasteboardType: Data] = [:]
+            for type in item.types {
+                if let data = item.data(forType: type) {
+                    stored[type] = data
+                }
+            }
+            return stored
+        }
+    }
+
+    private func restorePasteboard(_ snapshot: [[NSPasteboard.PasteboardType: Data]]) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        guard !snapshot.isEmpty else { return }
+
+        let items = snapshot.map { stored -> NSPasteboardItem in
+            let item = NSPasteboardItem()
+            for (type, data) in stored {
+                item.setData(data, forType: type)
+            }
+            return item
+        }
+        pasteboard.writeObjects(items)
     }
 
     private func writeSensitiveTextToPasteboard(_ text: String) {
@@ -587,6 +623,13 @@ final class AppState {
         keyUp?.flags = .maskCommand
         keyDown?.post(tap: .cghidEventTap)
         keyUp?.post(tap: .cghidEventTap)
+
+        // Alte Zwischenablage zuruecksetzen, sobald das Paste verarbeitet ist.
+        guard let snapshot = pendingPasteboardRestore else { return }
+        pendingPasteboardRestore = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.pasteboardRestoreDelay) { [weak self] in
+            self?.restorePasteboard(snapshot)
+        }
     }
 
     private func captureCurrentFrontmostApp() -> PasteTarget? {
