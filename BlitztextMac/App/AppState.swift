@@ -58,6 +58,9 @@ final class AppState {
     // Hotkeys
     let hotkeyService = HotkeyService()
 
+    // Diktier-Verlauf
+    let historyStore = HistoryStore()
+
     // Computed
     var isConfigured: Bool {
         KeychainService.isConfigured || !LocalTranscriptionService.installedModels().isEmpty
@@ -448,6 +451,9 @@ final class AppState {
     }
 
     private func handleWorkflowOutput(_ text: String) {
+        if let type = activeWorkflow?.type {
+            historyStore.add(text: text, workflowType: type)
+        }
         pasteAtCursor(text, target: activePasteTarget)
         if activeLaunchSource == .hotkeyBackground {
             page = .main
@@ -609,6 +615,7 @@ private struct SettingsContainer: Codable {
 
 extension Notification.Name {
     static let dismissPopover = Notification.Name("dismissPopover")
+    static let openMainWindow = Notification.Name("openMainWindow")
 }
 
 private struct PasteTarget {

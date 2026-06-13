@@ -12,9 +12,10 @@ struct BlitztextMacApp: App {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowDelegate {
     private var statusItem: NSStatusItem!
     private var popover: NSPopover!
+    private var mainWindow: NSWindow?
     private let menuBarStatusController = MenuBarStatusController()
     let appState = AppState()
 
@@ -52,6 +53,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             object: nil
         )
 
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleOpenMainWindow),
+            name: .openMainWindow,
+            object: nil
+        )
+
         DispatchQueue.main.async { [weak self] in
             self?.showOnboardingIfNeeded()
         }
@@ -60,6 +68,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     @objc private func handleDismissPopover() {
         appState.isPopoverShown = false
         popover.performClose(nil)
+    }
+
+    // MARK: - Hauptfenster
+
+    @objc private func handleOpenMainWindow() {
+        if popover.isShown {
+            popover.performClose(nil)
+            appState.isPopoverShown = false
+        }
+        openMainWindow()
+    }
+
+    private func openMainWindow() {
+        if mainWindow == nil {
+            let hosting = NSHostingController(rootView: MainWindowView(appState: appState))
+            let window = NSWindow(contentViewController: hosting)
+            window.title = "YasarTalks"
+            window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+            window.setContentSize(NSSize(width: 880, height: 580))
+            window.isReleasedWhenClosed = false
+            window.center()
+            window.delegate = self
+            mainWindow = window
+        }
+
+        // Menueleisten-App: Dock-Icon nur zeigen, solange das Fenster offen ist
+        NSApp.setActivationPolicy(.regular)
+        mainWindow?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    nonisolated func windowWillClose(_ notification: Notification) {
+        Task { @MainActor in
+            guard (notification.object as? NSWindow) === mainWindow else { return }
+            NSApp.setActivationPolicy(.accessory)
+        }
     }
 
     private func handleHotkeyEvent(_ event: HotkeyEvent) {

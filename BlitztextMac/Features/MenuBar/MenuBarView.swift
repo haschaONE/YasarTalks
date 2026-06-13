@@ -627,6 +627,13 @@ struct MenuBarView: View {
     private var appFooter: some View {
         HStack {
             Spacer()
+            Button("YasarTalks öffnen") {
+                NotificationCenter.default.post(name: .openMainWindow, object: nil)
+            }
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(.quaternary)
+            .buttonStyle(SubtleButtonStyle())
+            Spacer()
             Button("Beenden") {
                 NSApplication.shared.terminate(nil)
             }
