@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     private var mainWindow: NSWindow?
     private let menuBarStatusController = MenuBarStatusController()
     let appState = AppState()
+    private lazy var flowBarController = FlowBarController(appState: appState)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -42,6 +43,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         }
         appState.onMenuBarStatusChange = { [weak self] status in
             self?.menuBarStatusController.update(to: status)
+        }
+        appState.onFlowBarChange = { [weak self] visible in
+            self?.flowBarController.setVisible(visible)
         }
         appState.hotkeyService.start()
 

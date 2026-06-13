@@ -20,6 +20,8 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>YasarTalks benötigt Mikrofon-Zugriff für die Sprach-Transkription.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>YasarTalks pausiert deine Musik während des Diktierens und setzt sie danach fort.</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>CFBundleIconFile</key>

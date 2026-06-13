@@ -65,6 +65,13 @@ final class AppState {
     // Diktier-Verlauf
     let historyStore = HistoryStore()
 
+    // Medienwiedergabe (Musik pausieren beim Diktieren)
+    let mediaPlaybackController = MediaPlaybackController()
+
+    /// Vom AppDelegate verbunden: zeigt/versteckt die Flow-Bar.
+    var onFlowBarChange: ((Bool) -> Void)?
+    private var isRecordingActive = false
+
     // Computed
     var isConfigured: Bool {
         KeychainService.isConfigured || !LocalTranscriptionService.installedModels().isEmpty
@@ -223,6 +230,11 @@ final class AppState {
         }
 
         page = source.presentsWorkflowPage ? .workflow : .main
+
+        // Aufnahme hat synchron in workflow.start() begonnen. Der Phasen-Handler
+        // lief, als isRecording noch false war (phase wird vor recorder.start
+        // gesetzt) -- daher die steigende Flanke hier nachziehen.
+        updateRecordingSideEffects(isRecording: activeWorkflow?.isRecording ?? false)
     }
 
     func isWorkflowAvailable(_ type: WorkflowType) -> Bool {
@@ -517,9 +529,13 @@ final class AppState {
             }
 
         case .running:
-            menuBarStatus = workflow.isRecording
-                ? .recording(workflow.type)
-                : .processing(workflow.type)
+            if workflow.isRecording {
+                // Bei aktiver Flow-Bar bleibt das Menueleisten-Icon ruhig;
+                // die Aufnahme-Anzeige uebernimmt die Flow-Bar.
+                menuBarStatus = appSettings.flowBarEnabled ? .idle : .recording(workflow.type)
+            } else {
+                menuBarStatus = .processing(workflow.type)
+            }
 
         case .done:
             menuBarStatus = .success(workflow.type)
@@ -532,6 +548,36 @@ final class AppState {
                 page = .main
             }
             scheduleMenuBarStatusReset(after: 1.6)
+        }
+
+        let recording: Bool = {
+            if case .running = phase { return workflow.isRecording }
+            return false
+        }()
+        updateRecordingSideEffects(isRecording: recording)
+    }
+
+    /// Reagiert auf den Wechsel Aufnahme an/aus: Flow-Bar zeigen/verstecken und
+    /// Musik pausieren/fortsetzen. Nur auf echten Flanken, nicht bei jedem Tick.
+    private func updateRecordingSideEffects(isRecording recording: Bool) {
+        guard recording != isRecordingActive else { return }
+        isRecordingActive = recording
+
+        if recording {
+            // Aufnahme-Anzeige besitzt ab hier die Flow-Bar; Menueleisten-Icon
+            // bleibt ruhig. Korrigiert das vom Phasen-Handler gesetzte .processing.
+            if let type = activeWorkflow?.type {
+                menuBarStatus = appSettings.flowBarEnabled ? .idle : .recording(type)
+            }
+            if appSettings.flowBarEnabled {
+                onFlowBarChange?(true)
+            }
+            if appSettings.pauseMediaWhileDictating {
+                mediaPlaybackController.pauseIfPlaying()
+            }
+        } else {
+            mediaPlaybackController.resumeIfPaused()
+            onFlowBarChange?(false)
         }
     }
 

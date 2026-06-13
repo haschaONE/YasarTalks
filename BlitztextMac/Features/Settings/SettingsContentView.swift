@@ -525,6 +525,25 @@ struct CustomizeSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
 
+            // MARK: Aufnahme
+            VStack(alignment: .leading, spacing: 10) {
+                SectionLabel(text: "Aufnahme")
+
+                Toggle("Flow-Bar am unteren Bildschirmrand anzeigen", isOn: $appState.appSettings.flowBarEnabled)
+                    .toggleStyle(.switch)
+                Text("Zeigt beim Diktieren eine schwebende Wellenform mittig unten statt der Anzeige in der Menüleiste.")
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.secondary)
+
+                Toggle("Musik beim Diktieren pausieren", isOn: $appState.appSettings.pauseMediaWhileDictating)
+                    .toggleStyle(.switch)
+                Text("Pausiert die laufende Wiedergabe während der Aufnahme und setzt sie danach fort.")
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.secondary)
+            }
+
+            Divider().opacity(0.4)
+
             // MARK: Lokaler Modus
             VStack(alignment: .leading, spacing: 10) {
                 SectionLabel(text: "Sicherer Lokaler Modus")
